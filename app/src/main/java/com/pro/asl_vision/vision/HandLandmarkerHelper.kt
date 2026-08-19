@@ -1,5 +1,9 @@
 package com.pro.asl_vision.vision
+
+import android.R
+import com.pro.asl_vision.ml.ASLClassifier
 import android.content.Context
+import android.gesture.Prediction
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory.decodeByteArray
 import android.graphics.ImageFormat
@@ -18,12 +22,16 @@ import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarkerResult
 import java.io.ByteArrayOutputStream
 
 class HandLandmarkerHelper(
-    private val context: Context
+    private val context: Context,
+    private val onPrediction: (String) -> Unit
 ) {
 
     private var handLandmarker: HandLandmarker? = null
 
+    private val aslClassifier: ASLClassifier
+
     init {
+        aslClassifier = ASLClassifier(context)
         setup()
     }
 
@@ -226,7 +234,7 @@ class HandLandmarkerHelper(
         if (result.landmarks().isEmpty()) {
 
             Log.d(
-                "HandLandmarker",
+                "ASL",
                 "No se detectó ninguna mano"
             )
 
@@ -237,24 +245,45 @@ class HandLandmarkerHelper(
             result.landmarks()[0]
 
         Log.d(
-            "HandLandmarker",
+            "ASL",
             "MANO DETECTADA - landmarks: ${hand.size}"
         )
 
-        // convertir los landmarks
+        // --------------------------------
+        // 1. Landmarks → 42 features
+        // --------------------------------
 
         val features =
             LandmarkProcessor.process(hand)
 
         Log.d(
-            "HandLandmarker",
+            "ASL",
             "Features generadas: ${features.size}"
         )
 
-        Log.d(
-            "HandLandmarker",
-            "Features: ${features.contentToString()}"
-        )
+        // --------------------------------
+        // 2. 42 features → modelo ONNX
+        // --------------------------------
+
+        try {
+
+            val prediction =
+                aslClassifier.predict(features)
+
+            Log.d(
+                "ASL",
+                "PREDICCION: $prediction"
+            )
+            onPrediction(prediction)
+
+        } catch (e: Exception) {
+
+            Log.e(
+                "ASL",
+                "Error realizando predicción",
+                e
+            )
+        }
     }
 
     fun close() {
