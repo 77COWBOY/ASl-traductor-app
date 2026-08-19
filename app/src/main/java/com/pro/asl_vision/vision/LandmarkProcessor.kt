@@ -1,7 +1,5 @@
 package com.pro.asl_vision.vision
 import com.google.mediapipe.tasks.components.containers.NormalizedLandmark
-class LandmarkProcessor {
-
 
     object LandmarkProcessor {
 
@@ -52,4 +50,3 @@ class LandmarkProcessor {
             return features
         }
     }
-}

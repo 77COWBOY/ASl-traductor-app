@@ -1,22 +1,20 @@
 package com.pro.asl_vision.vision
-
-
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory.decodeByteArray
+import android.graphics.ImageFormat
 import android.graphics.Matrix
+import android.graphics.Rect
+import android.graphics.YuvImage
 import android.util.Log
+import androidx.annotation.OptIn
+import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageProxy
 import com.google.mediapipe.framework.image.BitmapImageBuilder
 import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarker
 import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarkerResult
-import android.graphics.ImageFormat
-import android.graphics.Rect
-import android.graphics.YuvImage
-import androidx.annotation.OptIn
-import androidx.camera.core.ExperimentalGetImage
 import java.io.ByteArrayOutputStream
 
 class HandLandmarkerHelper(
@@ -53,6 +51,7 @@ class HandLandmarkerHelper(
                     )
                 }
                 .build()
+
 
         handLandmarker =
             HandLandmarker.createFromOptions(
@@ -224,31 +223,38 @@ class HandLandmarkerHelper(
         result: HandLandmarkerResult
     ) {
 
-        if (result.landmarks().isNotEmpty()) {
-
-            val hand =
-                result.landmarks()[0]
-
-            Log.d(
-                "HandLandmarker",
-                "MANO DETECTADA - landmarks: ${hand.size}"
-            )
-
-            for ((index, landmark) in hand.withIndex()) {
-
-                Log.d(
-                    "HandLandmarker",
-                    "Landmark $index: x=${landmark.x()}, y=${landmark.y()}"
-                )
-            }
-
-        } else {
+        if (result.landmarks().isEmpty()) {
 
             Log.d(
                 "HandLandmarker",
                 "No se detectó ninguna mano"
             )
+
+            return
         }
+
+        val hand =
+            result.landmarks()[0]
+
+        Log.d(
+            "HandLandmarker",
+            "MANO DETECTADA - landmarks: ${hand.size}"
+        )
+
+        // convertir los landmarks
+
+        val features =
+            LandmarkProcessor.process(hand)
+
+        Log.d(
+            "HandLandmarker",
+            "Features generadas: ${features.size}"
+        )
+
+        Log.d(
+            "HandLandmarker",
+            "Features: ${features.contentToString()}"
+        )
     }
 
     fun close() {
