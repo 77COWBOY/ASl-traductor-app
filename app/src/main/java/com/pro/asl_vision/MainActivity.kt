@@ -16,6 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.pro.asl_vision.vision.HandLandmarkerHelper
 
 class MainActivity : ComponentActivity() {
@@ -34,6 +39,10 @@ fun CameraScreen() {
 
     val context = LocalContext.current
 
+    var prediction by remember {
+        mutableStateOf("...")
+    }
+
     var hasCameraPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(
@@ -47,6 +56,7 @@ fun CameraScreen() {
         rememberLauncherForActivityResult(
             contract = ActivityResultContracts.RequestPermission()
         ) { granted ->
+
             hasCameraPermission = granted
         }
 
@@ -62,30 +72,51 @@ fun CameraScreen() {
 
     if (hasCameraPermission) {
 
-        AndroidView(
-            factory = { ctx ->
+        Box(
+            modifier = Modifier.fillMaxSize()
+        ) {
 
-                val previewView =
-                    PreviewView(ctx)
+            AndroidView(
+                factory = { ctx ->
 
-                val handLandmarkerHelper =
-                    HandLandmarkerHelper(ctx)
+                    val previewView =
+                        PreviewView(ctx)
 
-                val cameraManager =
-                    CameraManager(
-                        ctx,
-                        handLandmarkerHelper
+                    val handLandmarkerHelper =
+                        HandLandmarkerHelper(
+                            ctx
+                        ) { result ->
+
+                            prediction = result
+                        }
+
+                    val cameraManager =
+                        CameraManager(
+                            ctx,
+                            handLandmarkerHelper
+                        )
+
+                    cameraManager.startCamera(
+                        previewView
                     )
 
-                cameraManager.startCamera(
                     previewView
-                )
+                },
 
-                previewView
-            },
+                modifier = Modifier.fillMaxSize()
+            )
 
-            modifier = Modifier.fillMaxSize()
-        )
+            Text(
+                text = prediction,
+
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(48.dp),
+
+                fontSize = 48.sp
+
+            )
+        }
 
     } else {
 
