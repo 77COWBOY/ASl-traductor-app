@@ -25,10 +25,6 @@ class CameraManager(
             val cameraProvider =
                 cameraProviderFuture.get()
 
-            // -----------------------------
-            // PREVIEW
-            // -----------------------------
-
             val preview = Preview.Builder()
                 .build()
 
@@ -36,9 +32,7 @@ class CameraManager(
                 previewView.surfaceProvider
 
 
-            // -----------------------------
-            // IMAGE ANALYSIS
-            // -----------------------------
+            //analisis de imagen
 
             val imageAnalysis = ImageAnalysis.Builder()
                 .setBackpressureStrategy(
@@ -53,10 +47,7 @@ class CameraManager(
                 handLandmarkerHelper.detectLiveStream(imageProxy)
             }
 
-
-            // -----------------------------
-            // CÁMARA
-            // -----------------------------
+            // camara
 
             val cameraSelector =
                 CameraSelector.DEFAULT_FRONT_CAMERA

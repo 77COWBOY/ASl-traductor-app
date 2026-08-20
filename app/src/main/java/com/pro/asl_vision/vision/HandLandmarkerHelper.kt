@@ -249,9 +249,6 @@ class HandLandmarkerHelper(
             "MANO DETECTADA - landmarks: ${hand.size}"
         )
 
-        // --------------------------------
-        // 1. Landmarks → 42 features
-        // --------------------------------
 
         val features =
             LandmarkProcessor.process(hand)
@@ -261,9 +258,7 @@ class HandLandmarkerHelper(
             "Features generadas: ${features.size}"
         )
 
-        // --------------------------------
-        // 2. 42 features → modelo ONNX
-        // --------------------------------
+        //42 features modelo ONNX
 
         try {
 
