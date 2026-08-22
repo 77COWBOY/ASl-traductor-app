@@ -11,6 +11,7 @@ import android.graphics.Matrix
 import android.graphics.Rect
 import android.graphics.YuvImage
 import android.util.Log
+import android.util.Log.d
 import androidx.annotation.OptIn
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageProxy
@@ -29,6 +30,7 @@ class HandLandmarkerHelper(
     private var handLandmarker: HandLandmarker? = null
 
     private val aslClassifier: ASLClassifier
+    private val predictionStabilizer= PredictionStabilizer()
 
     init {
         aslClassifier = ASLClassifier(context)
@@ -72,7 +74,7 @@ class HandLandmarkerHelper(
         imageProxy: ImageProxy
     ) {
 
-        Log.d(
+        d(
             "HandLandmarker",
             "Recibí frame: ${imageProxy.width}x${imageProxy.height}"
         )
@@ -82,7 +84,7 @@ class HandLandmarkerHelper(
             val bitmap =
                 imageProxyToBitmap(imageProxy)
 
-            Log.d(
+            d(
                 "HandLandmarker",
                 "Bitmap: ${bitmap?.width}x${bitmap?.height}"
             )
@@ -106,7 +108,7 @@ class HandLandmarkerHelper(
                         true
                     )
 
-                Log.d(
+                d(
                     "HandLandmarker",
                     "Bitmap rotado correctamente"
                 )
@@ -115,7 +117,7 @@ class HandLandmarkerHelper(
                     BitmapImageBuilder(rotatedBitmap)
                         .build()
 
-                Log.d(
+                d(
                     "HandLandmarker",
                     "MPImage creado correctamente"
                 )
@@ -128,7 +130,7 @@ class HandLandmarkerHelper(
                     timestamp
                 )
 
-                Log.d(
+                d(
                     "HandLandmarker",
                     "Frame enviado a MediaPipe"
                 )
@@ -233,7 +235,7 @@ class HandLandmarkerHelper(
 
         if (result.landmarks().isEmpty()) {
 
-            Log.d(
+            d(
                 "ASL",
                 "No se detectó ninguna mano"
             )
@@ -244,7 +246,7 @@ class HandLandmarkerHelper(
         val hand =
             result.landmarks()[0]
 
-        Log.d(
+        d(
             "ASL",
             "MANO DETECTADA - landmarks: ${hand.size}"
         )
@@ -253,7 +255,7 @@ class HandLandmarkerHelper(
         val features =
             LandmarkProcessor.process(hand)
 
-        Log.d(
+        d(
             "ASL",
             "Features generadas: ${features.size}"
         )
@@ -265,11 +267,18 @@ class HandLandmarkerHelper(
             val prediction =
                 aslClassifier.predict(features)
 
-            Log.d(
+            d(
                 "ASL",
                 "PREDICCION: $prediction"
             )
+            val stablePrediction = predictionStabilizer.process(prediction)
             onPrediction(prediction)
+
+            if (stablePrediction != null){
+                d(
+                    "ASL","________Prediccion Estabilizada ___________ $stablePrediction"
+                )
+            }
 
         } catch (e: Exception) {
 
