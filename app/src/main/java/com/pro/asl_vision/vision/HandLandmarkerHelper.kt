@@ -32,6 +32,9 @@ class HandLandmarkerHelper(
     private val aslClassifier: ASLClassifier
     private val predictionStabilizer= PredictionStabilizer()
 
+    // implementacion de TextBuilder
+    private val textBuilder = TextBuilder()
+
     init {
         aslClassifier = ASLClassifier(context)
         setup()
@@ -278,6 +281,11 @@ class HandLandmarkerHelper(
                 d(
                     "ASL","________Prediccion Estabilizada ___________ $stablePrediction"
                 )
+                val currentText = textBuilder.processPrediction(stablePrediction)
+
+                Log.d("ASL", "TEXTO: $currentText")
+
+                onPrediction(currentText)
             }
 
         } catch (e: Exception) {

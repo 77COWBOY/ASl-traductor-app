@@ -39,7 +39,7 @@ fun CameraScreen() {
 
     val context = LocalContext.current
 
-    var prediction by remember {
+    var translatedText by remember {
         mutableStateOf("...")
     }
 
@@ -87,7 +87,7 @@ fun CameraScreen() {
                             ctx
                         ) { result ->
 
-                            prediction = result
+                            translatedText = result
                         }
 
                     val cameraManager =
@@ -107,13 +107,15 @@ fun CameraScreen() {
             )
 
             Text(
-                text = prediction,
+                text = translatedText,
 
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(48.dp),
 
+
                 fontSize = 48.sp
+
 
             )
         }
