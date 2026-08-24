@@ -297,6 +297,11 @@ class HandLandmarkerHelper(
             )
         }
     }
+    fun clearText(){
+        textBuilder.clear()
+
+        onPrediction("")
+    }
 
     fun close() {
 
@@ -304,4 +309,6 @@ class HandLandmarkerHelper(
 
         handLandmarker = null
     }
+
+
 }

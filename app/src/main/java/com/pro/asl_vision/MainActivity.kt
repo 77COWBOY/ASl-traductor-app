@@ -17,11 +17,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pro.asl_vision.vision.HandLandmarkerHelper
+
 
 class MainActivity : ComponentActivity() {
 
@@ -37,10 +41,16 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun CameraScreen() {
 
+
     val context = LocalContext.current
 
     var translatedText by remember {
         mutableStateOf("...")
+    }
+
+    var handLandmarkerHelper by remember {
+        mutableStateOf<HandLandmarkerHelper?>(null)
+
     }
 
     var hasCameraPermission by remember {
@@ -73,8 +83,10 @@ fun CameraScreen() {
     if (hasCameraPermission) {
 
         Box(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
         ) {
+            //----Camara----
 
             AndroidView(
                 factory = { ctx ->
@@ -82,7 +94,7 @@ fun CameraScreen() {
                     val previewView =
                         PreviewView(ctx)
 
-                    val handLandmarkerHelper =
+                    val helper =
                         HandLandmarkerHelper(
                             ctx
                         ) { result ->
@@ -90,10 +102,12 @@ fun CameraScreen() {
                             translatedText = result
                         }
 
+                    handLandmarkerHelper = helper
+
                     val cameraManager =
                         CameraManager(
                             ctx,
-                            handLandmarkerHelper
+                            helper
                         )
 
                     cameraManager.startCamera(
@@ -105,25 +119,61 @@ fun CameraScreen() {
 
                 modifier = Modifier.fillMaxSize()
             )
-
+            // Nombre de la ventana
             Text(
-                text = translatedText,
+                text = "ASL Traductor",
+
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 40.dp),
+
+                fontSize = 28.sp
+            )
+
+            // Texto luego de ser traducido
+            Card(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(
+                        start = 20.dp,
+                        end = 20.dp,
+                        bottom = 100.dp
+                    )
+            ) {
+
+                Text(
+                    text = if (translatedText.isEmpty()) {
+                        "Haz una seña..."
+                    } else {
+                        translatedText
+                    },
+
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+
+                    fontSize = 32.sp
+                )
+            }
+
+            //Boton para limpiar
+            Button(
+                onClick = {
+
+                    handLandmarkerHelper?.clearText()
+
+                },
 
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(48.dp),
+                    .padding(bottom = 25.dp)
+            ) {
 
-
-                fontSize = 48.sp
-
-
-            )
+                Text(
+                    text = "🗑 Limpiar"
+                )
+            }
         }
-
-    } else {
-
-        Text(
-            text = "Se necesita permiso para utilizar la cámara"
-        )
     }
 }

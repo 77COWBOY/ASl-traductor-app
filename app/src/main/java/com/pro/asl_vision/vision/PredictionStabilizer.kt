@@ -3,7 +3,7 @@ package com.pro.asl_vision.vision
 import android.gesture.Prediction
 
 class PredictionStabilizer (
-    private val requiredFrames: Int = 5,
+    private val requiredFrames: Int = 30,
     private val cooldownMS: Long = 800
 ){
     private var lastPrediction: String? = null

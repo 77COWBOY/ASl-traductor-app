@@ -29,7 +29,12 @@ class TextBuilder {
         }
         return text.toString()
     }
+    fun clear(){
+        text.clear()
+    }
     fun getText(): String {
         return text.toString()
     }
+
+
 }
