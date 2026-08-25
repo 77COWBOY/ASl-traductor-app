@@ -1,10 +1,11 @@
 package com.pro.asl_vision
-
+import android.speech.tts.TextToSpeech
 import androidx.compose.ui.viewinterop.AndroidView
 import com.pro.asl_vision.vision.CameraManager
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
+
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,15 +17,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pro.asl_vision.vision.HandLandmarkerHelper
+import java.util.Locale
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.blur
 
 
 class MainActivity : ComponentActivity() {
@@ -46,6 +53,24 @@ fun CameraScreen() {
 
     var translatedText by remember {
         mutableStateOf("...")
+    }
+    // text to speach
+    var tts by remember{ mutableStateOf<TextToSpeech?>(null)}
+    LaunchedEffect(Unit) {
+        tts = TextToSpeech(context){ status ->
+
+            if (status == TextToSpeech.SUCCESS){
+                tts?.language = Locale("es", "NI")
+            }
+
+        }
+
+    }
+    // cerrar al sallir de la pantalla
+    DisposableEffect(Unit) {onDispose {
+        tts?.stop()
+        tts?.shutdown()
+    }
     }
 
     var handLandmarkerHelper by remember {
@@ -121,7 +146,7 @@ fun CameraScreen() {
             )
             // Nombre de la ventana
             Text(
-                text = "ASL Traductor",
+                text = "",
 
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -156,24 +181,47 @@ fun CameraScreen() {
                     fontSize = 32.sp
                 )
             }
-
-            //Boton para limpiar
-            Button(
-                onClick = {
-
-                    handLandmarkerHelper?.clearText()
-
-                },
-
+            Row(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 25.dp)
-            ) {
+            ){
+                //Boton para limpiar
+                Button(
+                    onClick = {
 
-                Text(
-                    text = "🗑 Limpiar"
+                        handLandmarkerHelper?.clearText()
+
+                    },
+
+                ) {
+
+                    Text(
+                        text = "Borrar 🗑"
+                    )
+                }
+                Spacer(
+                    modifier = Modifier.width(16.dp)
                 )
+                Button(
+                    onClick = {
+                        if (translatedText.isNotBlank()){
+                            tts?.speak(
+                                translatedText,
+                                TextToSpeech.QUEUE_FLUSH,
+                                null,
+                                "ASL_TEXT"
+                            )
+                        }
+                    }
+                ){
+                    Text(
+                        text = "Hablar 🔊"
+                    )
+                }
             }
+
+
         }
     }
 }

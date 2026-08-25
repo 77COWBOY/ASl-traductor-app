@@ -302,13 +302,10 @@ class HandLandmarkerHelper(
 
         onPrediction("")
     }
-
     fun close() {
 
         handLandmarker?.close()
 
         handLandmarker = null
     }
-
-
 }
